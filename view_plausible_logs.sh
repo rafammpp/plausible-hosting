@@ -1,1 +1,4 @@
-sudo docker compose exec crontab less /logs/plausible.log
+#!/bin/sh
+
+cd "$(dirname "$0")" || exit 1;
+docker compose exec crontab cat /logs/plausible.log

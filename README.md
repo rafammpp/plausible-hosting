@@ -4,7 +4,7 @@ Based on https://github.com/plausible/hosting
 This repository allows you to get up and running with [Plausible Analytics](https://github.com/plausible/analytics). It sets up a crontab service for automatic backups to Cloudflare R2.
 
 ## First Install
-If you are not using Ubuntu, install Docker Engine: https://docs.docker.com/engine/install/. Otherwise, the script will do it for you.
+`first-start.sh` can install Docker Engine and Compose automatically on Ubuntu, Debian, and Alpine. On Alpine it installs the `docker` and `docker-cli-compose` packages and enables the Docker service with OpenRC; run the script as root, or with `sudo` available. On other distributions, install Docker Engine and the Compose plugin manually first.
 
 Clone this repository to the server and navigate to the directory.
 
@@ -157,6 +157,19 @@ Clouding.io is a simple cloud provider that allows you to choose the amount of C
 You can use another cloud provider, but you will need to fork this repository and change the wake-up call at `crontab/scripts/cron-backup.sh` and the sleep call at `crontab/scripts/cron-archive.sh` to use the other provider's API.
 
 ## Useful Commands
+### List Clouding Servers
+
+With `CLOUDING_APIKEY` configured in `.env`, list server names, IDs, public IP addresses,
+and statuses from the running `crontab` container:
+
+```bash
+docker compose exec crontab sh /scripts/list-clouding-servers.sh
+```
+
+The script only reads server information. After changing the Dockerfile or script, the
+`crontab` image must be rebuilt and the container recreated for the changes to take effect.
+Recreating the container also runs its startup scripts.
+
 ### Make a Manual Backup of Databases and Upload It to R2
 This requires you to have configured R2 variables in `plausible-conf.env`. Optionally, you can pass the R2 folder name as the first positional argument; if not, it will use the current `BACKUP_TO_SERVER_NAME` value.
 

@@ -1,7 +1,7 @@
 FROM clickhouse/clickhouse-server:24.12-alpine
 
 RUN apk update
-RUN apk add --no-cache --update curl coreutils postgresql-client aws-cli
+RUN apk add --no-cache --update curl coreutils postgresql16-client aws-cli jq
 
 # Copy cron file to the container
 COPY ./table/cron /etc/cron.d/cron
