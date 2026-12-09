@@ -160,6 +160,28 @@ Clouding.io is a simple cloud provider that allows you to choose the amount of C
 You can use another cloud provider, but you will need to fork this repository and change the wake-up call at `crontab/scripts/cron-backup.sh` and the sleep call at `crontab/scripts/cron-archive.sh` to use the other provider's API.
 
 ## Useful Commands
+
+### Upgrade Plausible
+
+Run this from the deployment host. By default, the script backs up PostgreSQL
+and ClickHouse and uploads the backup to R2 before upgrading:
+
+```sh
+./upgrade-plausible.sh
+```
+
+If you already have a recent backup, skip creating another one with:
+
+```sh
+./upgrade-plausible.sh --skip-backup
+```
+
+The upgrade stops if the automatic backup fails.
+
+The script updates the repository and submodules, pulls the configured Plausible
+image, and recreates services as needed. Database migrations run automatically
+at startup.
+
 ### List Clouding Servers
 
 With `CLOUDING_APIKEY` configured in `.env`, list server names, IDs, public IP addresses,

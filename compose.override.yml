@@ -6,7 +6,8 @@ services:
 
   plausible_events_db:
     volumes:
-      - ./clickhouse/empty.xml:/etc/clickhouse-server/config.d/low-resources.xml:ro # override low-resources.xml to disable it
+      - ./clickhouse/empty.xml:/etc/clickhouse-server/config.d/low-resources.xml:ro # disable upstream low-resource tuning
+      - ./clickhouse/empty.xml:/etc/clickhouse-server/users.d/default-profile-low-resources-overrides.xml:ro
       - ./clickhouse/local-backup.xml:/etc/clickhouse-server/config.d/local-backup.xml:ro
       - ./backup/clickhouse:/backup
 
