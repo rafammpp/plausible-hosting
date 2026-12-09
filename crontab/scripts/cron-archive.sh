@@ -13,12 +13,17 @@ if [ "$FOLLOWER" = true ] && [ ! -f /locks/restore-db.lock ]; then
         echo "No activity detected, archiving server, but first let's try to restore";
         bash /scripts/restore-db.sh;
 
-        server_id=$(bash /scripts/get-server-id-from-ip.sh $(curl -s ifconfig.me));
-        if [ -z "$server_id" ]; then
-            echo "ERROR: Server not found in clouding.io";
+        if [ -z "$CLOUDING_SERVER_ID" ]; then
+            echo "ERROR: CLOUDING_SERVER_ID is not set; cannot archive this server." >&2;
             exit 1;
         fi
-        curl -s -X POST -H "Content-Type: application/json" -H "X-API-KEY: $CLOUDING_APIKEY" "https://api.clouding.io/v1/servers/$server_id/archive"
+        curl --fail --silent --show-error -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-API-KEY: $CLOUDING_APIKEY" \
+            "https://api.clouding.io/v1/servers/$CLOUDING_SERVER_ID/archive" || {
+                echo "ERROR: Failed to archive Clouding server $CLOUDING_SERVER_ID." >&2;
+                exit 1;
+            }
     fi
 else 
     exit 0;

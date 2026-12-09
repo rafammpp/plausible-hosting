@@ -8,16 +8,30 @@ fi
 if [ "$FOLLOWER" = true ] ; then
     exit 0;
 fi
+
 echo "Started at $(date +%Y-%m-%d-%H%M%S)";
 bash /scripts/backup-db.sh;
 
-# if has a follower to unarchive, do it. the var is FOLLWER_TO_WAKEUP, and it's the ip of the follower server
-if [ -n "$FOLLOWER_TO_WAKEUP" ]; then
-    echo "Waking up follower server";
-    server_id=$(bash /scripts/get-server-id-from-ip.sh $FOLLOWER_TO_WAKEUP);
-    if [ -z "$server_id" ]; then
-        echo "ERROR: Server '$FOLLOWER_TO_WAKEUP' not found in clouding.io";
-        exit 1;
-    fi
-    curl -X POST -H "Content-Type: application/json" -H "X-API-KEY: $CLOUDING_APIKEY" -d '{"server_id": "'$server_id'"}' "https://api.clouding.io/v1/servers/$server_id/unarchive";
+if [ -n "$FOLLOWER_TO_WAKEUP" ] && [ -z "$FOLLOWER_TO_WAKEUP_ID" ]; then
+    echo "ERROR: FOLLOWER_TO_WAKEUP is obsolete. Set FOLLOWER_TO_WAKEUP_ID to the Clouding server ID." >&2;
+    exit 1;
+fi
+
+if [ -n "$FOLLOWER_TO_WAKEUP_ID" ] && [ -z "$CLOUDING_APIKEY" ]; then
+    echo "ERROR: CLOUDING_APIKEY is required to wake the follower." >&2;
+    exit 1;
+fi
+
+if [ -n "$FOLLOWER_TO_WAKEUP_ID" ]; then
+    echo "Waking up follower server $FOLLOWER_TO_WAKEUP_ID";
+    payload=$(jq -cn --arg server_id "$FOLLOWER_TO_WAKEUP_ID" '{server_id: $server_id}');
+    curl --fail --silent --show-error --output /dev/null \
+        -X POST \
+        -H "Content-Type: application/json" \
+        -H "X-API-KEY: $CLOUDING_APIKEY" \
+        --data "$payload" \
+        "https://api.clouding.io/v1/servers/$FOLLOWER_TO_WAKEUP_ID/unarchive" || {
+            echo "ERROR: Failed to wake Clouding server $FOLLOWER_TO_WAKEUP_ID." >&2;
+            exit 1;
+        }
 fi

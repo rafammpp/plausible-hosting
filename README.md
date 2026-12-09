@@ -56,7 +56,8 @@ R2_ENDPOINT=
 # clouding.io settings
 FOLLOWER=false # if set to true, this server will never back up. It will only restore from the configured SERVER_NAME bucket folder
 CLOUDING_APIKEY=
-FOLLOWER_TO_WAKEUP=  # the IP of the follower server
+CLOUDING_SERVER_ID= # ID of this server in Clouding
+FOLLOWER_TO_WAKEUP_ID=  # the Clouding server ID of the follower
 AUTO_RESIZE_DISK=false # if set to true, the server will resize the disk before restoring if needed.
 ```
 
@@ -113,7 +114,7 @@ This is my actual use case.
 We have two roles: leader and follower. The leader receives the pageview events and is always active. The follower is asleep most of the time and is responsible for making queries for statistical reports. The leader will never automatically restore the databases; it will only make backups. Then, the follower will restore from the leader's backups to stay up to date.
 
 #### Leader
-The leader is configured as a single server plus one more variable, `FOLLOWER_TO_WAKEUP`. This is the IP of the follower server. The leader will wake up the follower after a backup for the follower to restore from the leader's backups.
+Every Clouding server that uses automated archiving or resizing must set `CLOUDING_SERVER_ID` to its own Clouding server ID. The leader also sets `FOLLOWER_TO_WAKEUP_ID` to the follower's Clouding server ID; after uploading a backup, it wakes that follower so it can restore. Existing `.env` files must replace `FOLLOWER_TO_WAKEUP` (the old follower IP setting) with `FOLLOWER_TO_WAKEUP_ID`, and add `CLOUDING_SERVER_ID` for each server.
 
 ```bash
 # plausible settings
@@ -127,7 +128,8 @@ R2_ENDPOINT=your_endpoint
 
 FOLLOWER=false
 CLOUDING_APIKEY=your_clouding_api_key
-FOLLOWER_TO_WAKEUP=  # the IP of the follower server
+CLOUDING_SERVER_ID=your_leader_clouding_server_id
+FOLLOWER_TO_WAKEUP_ID=  # the Clouding server ID of the follower
 ```
 
 #### Follower
@@ -145,6 +147,7 @@ R2_ENDPOINT=your_endpoint
 
 FOLLOWER=true
 CLOUDING_APIKEY=your_clouding_api_key
+CLOUDING_SERVER_ID=your_follower_clouding_server_id
 AUTO_RESIZE_DISK=true # if set to true, the server will resize the disk before restoring if needed.
 ```
 
