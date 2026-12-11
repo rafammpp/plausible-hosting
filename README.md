@@ -210,6 +210,11 @@ Recreating the container also runs its startup scripts.
 ### Make a Manual Backup of Databases and Upload It to R2
 This requires you to have configured R2 variables in `plausible-conf.env`. Optionally, you can pass the R2 folder name as the first positional argument; if not, it will use the current `BACKUP_TO_SERVER_NAME` value.
 
+The backup stops and reports an error if a database dump, integrity check or
+upload fails. PostgreSQL and ClickHouse files are uploaded separately, so a
+failed upload can leave only one of the new files in R2; inspect both before
+relying on a backup.
+
 From this folder, run this:
 
 ```bash
@@ -224,6 +229,11 @@ docker compose exec crontab bash -c "/scripts/backup-db.sh your_folder_name"
 ***WARNING!!!! This will destroy all current data and cannot be undone.***
 
 This will download the last backup of both databases, **drop the existing tables**, and then restore. Optionally, you can pass the R2 folder name as the first positional argument; if not, it will use the current `RESTORE_FROM_SERVER_NAME` value.
+
+When run in a terminal, downloads show their progress, PostgreSQL reports objects
+being restored, and ClickHouse reports files and bytes read from the backup.
+ClickHouse's counters are not an overall completion percentage. Automated or
+non-terminal restores keep the output concise.
 
 ```bash
 docker compose exec crontab bash -c "/scripts/restore-db.sh"
