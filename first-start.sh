@@ -76,10 +76,8 @@ mkdir -p backup/clickhouse;
 mkdir -p backup/postgres;
 
 # Prevent crons while the server is setting up
-mkdir -p crontab/locks;
-touch crontab/locks/restore-db.lock;
-touch crontab/locks/archive.lock;
-touch crontab/locks/setting-up.lock;
+mkdir -p crontab/locks || exit 1;
+touch crontab/locks/setting-up.lock || exit 1;
 
 if [ ! -f '.env' ]; then
     echo "-----------------------------------------------";
@@ -151,13 +149,14 @@ else
 fi
 
 echo 'Reloading services...';
-run_docker compose down && run_docker compose up -d;
+if ! run_docker compose down || ! run_docker compose up -d; then
+    echo "ERROR: Could not reload services; setup lock remains in place." >&2;
+    exit 1;
+fi
 echo 'Done!';
 echo '-----------------------------------------------';
 echo "To restore a backup, run the following command:";
 echo "docker compose exec crontab /scripts/restore-db.sh";
 
-# Remove locks to allow restoring and archiving
-rm crontab/locks/restore-db.lock;
-rm crontab/locks/archive.lock;
+# Allow cron jobs after successful setup.
 rm crontab/locks/setting-up.lock;

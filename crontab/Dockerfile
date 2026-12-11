@@ -15,5 +15,5 @@ RUN chmod 0644 /etc/cron.d/cron && chmod +x /scripts/*
 # Add the cron job
 RUN crontab /etc/cron.d/cron
 
-# Run the cron service in the foreground
-CMD /scripts/on-startup.sh; crond -l 2 -L /var/log/cron.log -f;
+# Run the startup script and, when enabled, the cron service in the foreground
+CMD ["/scripts/on-startup.sh"]

@@ -1,4 +1,11 @@
 #!/bin/bash
+
+exec 9>>/locks/operation.lock
+if ! flock -n 9; then
+    echo "Cannot acquire the operation lock; another operation may be in progress." >&2
+    exit 1
+fi
+
 source /run/secrets/plausible-conf;
 
 if [ -z "$R2_BUCKET" ]; then
@@ -43,6 +50,7 @@ echo "Uploading backups to R2";
 # Upload backups to R2
 aws s3 cp /backup s3://$R2_BUCKET/$BACKUP_TO_SERVER_NAME --recursive --only-show-errors --endpoint-url $R2_ENDPOINT --region auto;
 
-bash /scripts/backup-logs.sh;
+source /scripts/backup-logs.sh;
+backup_logs;
 
 echo "Backup finished at $(date +%Y-%m-%d-%H%M%S)";

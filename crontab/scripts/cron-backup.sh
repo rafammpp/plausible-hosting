@@ -1,6 +1,6 @@
 #!/bin/bash
 source /run/secrets/plausible-conf;
-if [ "$DISABLE_CRON_SCRIPTS" = true ] || [ -f /locks/setting-up.lock ]; then
+if [ -f /locks/setting-up.lock ]; then
     exit 0;
 fi
 # Check if is a follower server or not (follower servers don't need to backup)
@@ -10,7 +10,10 @@ if [ "$FOLLOWER" = true ] ; then
 fi
 
 echo "Started at $(date +%Y-%m-%d-%H%M%S)";
-bash /scripts/backup-db.sh;
+if ! bash /scripts/backup-db.sh; then
+    echo "ERROR: Backup failed; not waking the follower." >&2;
+    exit 1;
+fi
 
 if [ -n "$FOLLOWER_TO_WAKEUP" ] && [ -z "$FOLLOWER_TO_WAKEUP_ID" ]; then
     echo "ERROR: FOLLOWER_TO_WAKEUP is obsolete. Set FOLLOWER_TO_WAKEUP_ID to the Clouding server ID." >&2;

@@ -45,7 +45,7 @@ SMTP_HOST_SSL_ENABLED=true
 SMTP_RETRIES=2
 
 # R2 backup and restore settings
-DISABLE_CRON_SCRIPTS= # to disable all automated cron scripts
+DISABLE_CRON_SCRIPTS= # set to true to disable automatic startup tasks and cron jobs
 BACKUP_TO_SERVER_NAME=
 RESTORE_FROM_SERVER_NAME=
 R2_BUCKET=
@@ -60,6 +60,11 @@ CLOUDING_SERVER_ID= # ID of this server in Clouding
 FOLLOWER_TO_WAKEUP_ID=  # the Clouding server ID of the follower
 AUTO_RESIZE_DISK=false # if set to true, the server will resize the disk before restoring if needed.
 ```
+
+`DISABLE_CRON_SCRIPTS=true` prevents automatic startup tasks and `crond` from
+running. The `crontab` container stays available for manual operations. Recreate
+the container after changing this setting, for example with
+`docker compose up -d --force-recreate crontab`.
 
 `SECRET_KEY_BASE` will be generated and placed here later by the script itself. But you can place your own if you want.
 
@@ -150,6 +155,13 @@ CLOUDING_APIKEY=your_clouding_api_key
 CLOUDING_SERVER_ID=your_follower_clouding_server_id
 AUTO_RESIZE_DISK=true # if set to true, the server will resize the disk before restoring if needed.
 ```
+
+Database backups, log backups, restores and automatic archiving share a process-held lock, so they cannot run at the same time. If the process or container stops, the lock is released; do not delete `crontab/locks/operation.lock`, even when it is not locked.
+If the lock is busy, a backup exits with an error instead of waiting; scheduled backups run again at their next scheduled time.
+The separate `setting-up.lock` persists until setup finishes and disables cron jobs while it exists. If setup is interrupted, investigate and finish setup before removing it.
+
+If the preceding restore fails, the error is logged and archiving continues if the server remains inactive. Archiving is skipped if the activity check fails.
+Check `logs/restore-script.log` and `logs/archive-script.log` in the `logs` volume if the follower stays awake.
 
 ### How to Wake Up the Follower
 You have three options: use the clouding.io admin panel, use the [clouding API](https://api.clouding.io/docs), or, if you use Django, check out my other repository [clouding-wake-up](https://github.com/rafammpp/django-clouding-unarchive). It's a simple Django app that wakes up a server when you press a button. It's useful if you have a Django website and want to wake up the follower from its admin.

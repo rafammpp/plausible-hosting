@@ -37,10 +37,6 @@ if [ $current_disk_space -lt $needed_space ]; then
     new_disk_size=$((($new_disk_size + 2 )/ 5 * 5));
 
 
-    # remove restore lock before resizing disk
-    if [ -f /locks/restore-db.lock ]; then
-        rm /locks/restore-db.lock;
-    fi
     echo "Resizing disk to $new_disk_size GB";
-    curl -X POST -H "Content-Type: application/json" -H "X-API-KEY: $CLOUDING_APIKEY" -d "{\"volumeSizeGb\": \"$new_disk_size\"}" "https://api.clouding.io/v1/servers/$CLOUDING_SERVER_ID/resize";
+    curl --fail --silent --show-error -X POST -H "Content-Type: application/json" -H "X-API-KEY: $CLOUDING_APIKEY" -d "{\"volumeSizeGb\": \"$new_disk_size\"}" "https://api.clouding.io/v1/servers/$CLOUDING_SERVER_ID/resize";
 fi
